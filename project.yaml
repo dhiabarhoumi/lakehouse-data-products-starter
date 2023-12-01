@@ -1,0 +1,33 @@
+name: "Lakehouse Data Products Starter Kit"
+dates: {start: "2023-12-01", end: "2024-01-11"}
+role_tags: [Data Engineering, Analytics Engineering, MLOps]
+stack:
+  - dbt
+  - Delta/Iceberg (parquet for local)
+  - DuckDB (local)
+  - Great Expectations
+  - Airflow or Prefect
+optional_stack:
+  - BigQuery
+  - Snowflake
+datasets:
+  - retail_web_events: "RetailRocket-style"
+  - transactions: "Instacart-style"
+  - tickets: "synthetic seeded"
+quality:
+  contracts: true
+  ge_suites: ["bronze_events","silver_events","gold_facts"]
+  freshness_slo_minutes: 15
+metrics:
+  - conversion_rate
+  - aov
+  - d7_retention
+benchmarks:
+  test_pass_rate: ">=99%"
+  freshness_minutes: "<15"
+evidence:
+  dbt_docs_url: "http://localhost:8080"
+  ge_reports: ["ge/last_bronze_report.html","ge/last_silver_report.html"]
+  lineage_screenshot: "docs/screenshots/lineage.png"
+limits:
+  - "Local demo uses samples; scale guidance provided for cloud warehouses."
