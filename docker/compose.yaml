@@ -1,0 +1,145 @@
+version: '3.8'
+
+services:
+  lakehouse-app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: lakehouse-data-products
+    environment:
+      - WAREHOUSE=duckdb
+      - ORCH=prefect
+      - DBT_PROFILES_DIR=/app/dbt/profiles
+    volumes:
+      - ../object_store:/app/object_store
+      - ../warehouses:/app/warehouses
+      - ../logs:/app/logs
+    ports:
+      - "8080:8080"  # dbt docs
+      - "4200:4200"  # Prefect UI (if running)
+    networks:
+      - lakehouse-network
+    depends_on:
+      - minio
+      - postgres
+
+  minio:
+    image: minio/minio:latest
+    container_name: lakehouse-minio
+    environment:
+      - MINIO_ROOT_USER=minioadmin
+      - MINIO_ROOT_PASSWORD=minioadmin123
+    ports:
+      - "9000:9000"  # API
+      - "9001:9001"  # Console
+    volumes:
+      - minio-data:/data
+    command: server /data --console-address ":9001"
+    networks:
+      - lakehouse-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: lakehouse-postgres
+    environment:
+      - POSTGRES_DB=lakehouse
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - lakehouse-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  airflow-webserver:
+    image: apache/airflow:2.7.0-python3.11
+    container_name: lakehouse-airflow
+    environment:
+      - AIRFLOW__CORE__EXECUTOR=LocalExecutor
+      - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=postgresql+psycopg2://postgres:postgres123@postgres:5432/lakehouse
+      - AIRFLOW__CORE__FERNET_KEY=fernet_key_placeholder_32_chars_long
+      - AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION=true
+      - AIRFLOW__CORE__LOAD_EXAMPLES=false
+      - AIRFLOW__API__AUTH_BACKENDS=airflow.api.auth.backend.basic_auth
+      - AIRFLOW__WEBSERVER__EXPOSE_CONFIG=true
+    volumes:
+      - ../pipelines:/opt/airflow/dags
+      - ../logs:/opt/airflow/logs
+      - airflow-worker-logs:/opt/airflow/logs
+    ports:
+      - "8081:8080"  # Airflow UI
+    networks:
+      - lakehouse-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: >
+      bash -c "
+        airflow db init &&
+        airflow users create --username admin --firstname Admin --lastname User --role Admin --email admin@example.com --password admin123 &&
+        airflow webserver
+      "
+
+  great-expectations:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: lakehouse-ge
+    environment:
+      - GE_CONTEXT_ROOT_DIR=/app/ge
+    volumes:
+      - ../ge:/app/ge
+      - ../object_store:/app/object_store
+      - ../warehouses:/app/warehouses
+    networks:
+      - lakehouse-network
+    command: >
+      bash -c "
+        echo 'Great Expectations validation service ready' &&
+        tail -f /dev/null
+      "
+
+  dbt-docs:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: lakehouse-dbt-docs
+    environment:
+      - DBT_PROFILES_DIR=/app/dbt/profiles
+    volumes:
+      - ../dbt:/app/dbt
+      - ../object_store:/app/object_store
+      - ../warehouses:/app/warehouses
+    ports:
+      - "8082:8080"  # dbt docs on different port
+    networks:
+      - lakehouse-network
+    command: >
+      bash -c "
+        cd /app/dbt &&
+        dbt docs generate --profiles-dir profiles --target duckdb &&
+        dbt docs serve --host 0.0.0.0 --port 8080
+      "
+
+networks:
+  lakehouse-network:
+    driver: bridge
+
+volumes:
+  minio-data:
+    driver: local
+  postgres-data:
+    driver: local
+  airflow-worker-logs:
+    driver: local
