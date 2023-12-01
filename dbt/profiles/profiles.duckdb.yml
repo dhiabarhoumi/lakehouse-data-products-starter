@@ -1,0 +1,17 @@
+lakehouse_data:
+  outputs:
+    duckdb:
+      type: duckdb
+      path: warehouses/duckdb/database.duckdb
+      schema: main
+      threads: 4
+      keepalives_idle: 0
+      search_path: main
+      extensions:
+        - httpfs
+        - parquet
+      settings:
+        s3_region: us-east-1
+        s3_access_key_id: "{{ env_var('AWS_ACCESS_KEY_ID', '') }}"
+        s3_secret_access_key: "{{ env_var('AWS_SECRET_ACCESS_KEY', '') }}"
+  target: duckdb

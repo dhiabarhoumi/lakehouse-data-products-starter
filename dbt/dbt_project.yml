@@ -1,0 +1,65 @@
+name: 'lakehouse_data'
+version: '1.0.0'
+config-version: 2
+
+# This setting configures which "profile" dbt uses for this project.
+profile: 'lakehouse_data'
+
+# These configurations specify where dbt should look for different types of files.
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:         # directories to be removed by `dbt clean`
+  - "target"
+  - "dbt_packages"
+
+# Configuring models
+models:
+  lakehouse_data:
+    # Config indicated by + and applies to all files under models/example/
+    staging:
+      +tags: ["staging"]
+      +materialized: table
+      +contract:
+        enforced: true
+    marts:
+      +tags: ["mart"]
+      +materialized: table
+      ecommerce:
+        +tags: ["ecommerce"]
+      marketing:
+        +tags: ["marketing"]
+      product:
+        +tags: ["product"]
+
+snapshots:
+  lakehouse_data:
+    +target_schema: snapshots
+    +strategy: timestamp
+    +updated_at: updated_at
+
+# Configuring sources
+sources:
+  lakehouse_data:
+    +meta:
+      external_location: "object_store/bronze/"
+
+vars:
+  # dbt variables for configuration
+  start_date: '2025-01-01'
+  end_date: '2025-12-31'
+  session_timeout_minutes: 30
+  
+# Configuring tests
+tests:
+  +store_failures: true
+  +severity: error
+
+# Configuring seeds
+seeds:
+  lakehouse_data:
+    +quote_columns: false

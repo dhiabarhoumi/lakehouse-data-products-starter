@@ -1,0 +1,15 @@
+lakehouse_data:
+  outputs:
+    bigquery:
+      type: bigquery
+      method: service-account
+      project: "{{ env_var('BIGQUERY_PROJECT') }}"
+      dataset: "{{ env_var('BIGQUERY_DATASET', 'lakehouse_data') }}"
+      threads: 4
+      timeout_seconds: 300
+      priority: interactive
+      keyfile: "{{ env_var('GOOGLE_APPLICATION_CREDENTIALS') }}"
+      maximum_bytes_billed: 1000000000  # 1GB limit
+      job_execution_timeout_seconds: 300
+      job_retries: 1
+  target: bigquery
