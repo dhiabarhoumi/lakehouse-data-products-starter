@@ -1,0 +1,284 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: "Bronze layer data loaded from raw files"
+    meta:
+      external_location: "object_store/bronze/"
+    tables:
+      - name: events
+        description: "Raw web events from RetailRocket dataset"
+        external:
+          location: "object_store/bronze/events/"
+          file_format: parquet
+        columns:
+          - name: timestamp
+            description: "Unix timestamp in milliseconds"
+          - name: user_id
+            description: "Unique visitor identifier"
+          - name: event_type
+            description: "Type of event (view, cart, purchase)"
+          - name: item_id
+            description: "Product identifier"
+          - name: transaction_id
+            description: "Transaction ID for purchase events"
+          - name: event_time
+            description: "Converted timestamp"
+          - name: event_date
+            description: "Date extracted from timestamp"
+        loaded_at_field: ingest_ts
+        freshness:
+          warn_after: {count: 10, period: minute}
+          error_after: {count: 30, period: minute}
+
+      - name: orders
+        description: "Order data from Instacart dataset"
+        external:
+          location: "object_store/bronze/orders/"
+          file_format: parquet
+        loaded_at_field: ingest_ts
+        freshness:
+          warn_after: {count: 1, period: hour}
+          error_after: {count: 6, period: hour}
+
+      - name: order_products
+        description: "Order-product relationships from Instacart"
+        external:
+          location: "object_store/bronze/order_products/"
+          file_format: parquet
+
+      - name: products
+        description: "Product catalog from Instacart"
+        external:
+          location: "object_store/bronze/products/"
+          file_format: parquet
+
+      - name: aisles
+        description: "Product aisle categories"
+        external:
+          location: "object_store/bronze/aisles/"
+          file_format: parquet
+
+      - name: departments
+        description: "Product department categories"
+        external:
+          location: "object_store/bronze/departments/"
+          file_format: parquet
+
+models:
+  - name: stg_events
+    description: "Staged and sessionized web events"
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: event_sk
+        description: "Surrogate key for events"
+        data_type: varchar
+        tests:
+          - not_null
+          - unique
+
+      - name: user_id
+        description: "User identifier"
+        data_type: varchar
+        tests:
+          - not_null
+
+      - name: session_id
+        description: "Session identifier (user_id + session_sequence)"
+        data_type: varchar
+        tests:
+          - not_null
+
+      - name: item_id
+        description: "Product identifier"
+        data_type: varchar
+        tests:
+          - not_null
+
+      - name: event_type
+        description: "Standardized event type"
+        data_type: varchar
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['view', 'cart', 'purchase']
+
+      - name: event_time_utc
+        description: "Event timestamp in UTC"
+        data_type: timestamp
+        tests:
+          - not_null
+
+      - name: event_date
+        description: "Event date for partitioning"
+        data_type: date
+        tests:
+          - not_null
+
+      - name: session_start_time
+        description: "Session start timestamp"
+        data_type: timestamp
+        tests:
+          - not_null
+
+      - name: session_duration_minutes
+        description: "Minutes since session start"
+        data_type: double
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 1440  # 24 hours max
+
+      - name: event_sequence_in_session
+        description: "Event order within session"
+        data_type: bigint
+        tests:
+          - not_null
+
+  - name: stg_orders
+    description: "Staged order data"
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: order_sk
+        description: "Surrogate key for orders"
+        data_type: varchar
+        tests:
+          - not_null
+          - unique
+
+      - name: order_id
+        description: "Natural order identifier"
+        data_type: varchar
+        tests:
+          - not_null
+          - unique
+
+      - name: user_id
+        description: "Customer identifier"
+        data_type: varchar
+        tests:
+          - not_null
+
+      - name: order_date
+        description: "Order date"
+        data_type: date
+        tests:
+          - not_null
+
+      - name: order_timestamp
+        description: "Order timestamp"
+        data_type: timestamp
+        tests:
+          - not_null
+
+      - name: order_dow
+        description: "Day of week (0-6)"
+        data_type: int
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 6
+
+      - name: order_hour_of_day
+        description: "Hour of day (0-23)"
+        data_type: int
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 23
+
+  - name: stg_products
+    description: "Staged product catalog"
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: product_sk
+        description: "Surrogate key for products"
+        data_type: varchar
+        tests:
+          - not_null
+          - unique
+
+      - name: product_id
+        description: "Natural product identifier"
+        data_type: varchar
+        tests:
+          - not_null
+          - unique
+
+      - name: product_name
+        description: "Product name"
+        data_type: varchar
+        tests:
+          - not_null
+
+      - name: aisle_id
+        description: "Aisle identifier"
+        data_type: varchar
+        tests:
+          - not_null
+
+      - name: department_id
+        description: "Department identifier"
+        data_type: varchar
+        tests:
+          - not_null
+
+      - name: is_organic
+        description: "Whether product is organic"
+        data_type: boolean
+        tests:
+          - not_null
+
+  - name: stg_aisles
+    description: "Staged aisle data"
+    columns:
+      - name: aisle_sk
+        description: "Surrogate key for aisles"
+        tests:
+          - not_null
+          - unique
+      - name: aisle_id
+        description: "Natural aisle identifier"
+        tests:
+          - not_null
+          - unique
+
+  - name: stg_departments
+    description: "Staged department data"
+    columns:
+      - name: department_sk
+        description: "Surrogate key for departments"
+        tests:
+          - not_null
+          - unique
+      - name: department_id
+        description: "Natural department identifier"
+        tests:
+          - not_null
+          - unique
+
+  - name: stg_order_products
+    description: "Staged order-product relationships"
+    columns:
+      - name: order_product_sk
+        description: "Surrogate key for order-product pairs"
+        tests:
+          - not_null
+          - unique
+      - name: order_id
+        description: "Order identifier"
+        tests:
+          - not_null
+      - name: product_id
+        description: "Product identifier"
+        tests:
+          - not_null
