@@ -1,0 +1,309 @@
+version: 2
+
+models:
+  - name: fct_sessions
+    description: "Session-level facts aggregating web behavior and conversion metrics"
+    columns:
+      - name: session_sk
+        description: "Surrogate key for sessions"
+        tests:
+          - not_null
+          - unique
+      - name: session_id
+        description: "Natural session identifier"
+        tests:
+          - not_null
+          - unique
+      - name: user_id
+        description: "User who created the session"
+        tests:
+          - not_null
+      - name: session_duration_minutes
+        description: "Length of session in minutes"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 1440
+      - name: total_events
+        description: "Number of events in session"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 1
+      - name: is_converted_session
+        description: "Whether session resulted in purchase"
+        tests:
+          - not_null
+          - accepted_values:
+              values: [true, false]
+      - name: session_quality
+        description: "Session engagement level"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['bounce', 'active', 'engaged']
+
+  - name: fct_orders
+    description: "Order-level facts with customer context and product mix"
+    columns:
+      - name: order_sk
+        description: "Surrogate key for orders"
+        tests:
+          - not_null
+          - unique
+      - name: order_id
+        description: "Natural order identifier"
+        tests:
+          - not_null
+          - unique
+      - name: user_id
+        description: "Customer who placed the order"
+        tests:
+          - not_null
+      - name: total_amount
+        description: "Order total revenue"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 10000
+      - name: item_count
+        description: "Number of items in order"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 1
+              max_value: 100
+      - name: customer_segment
+        description: "Customer lifecycle segment"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['first_order', 'new_customer', 'regular_customer', 'loyal_customer']
+      - name: order_size_category
+        description: "Order size classification"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['small', 'medium', 'large', 'bulk']
+
+  - name: dim_customers
+    description: "Customer dimension with lifetime metrics and segmentation"
+    columns:
+      - name: customer_sk
+        description: "Surrogate key for customers"
+        tests:
+          - not_null
+          - unique
+      - name: user_id
+        description: "Natural customer identifier"
+        tests:
+          - not_null
+          - unique
+      - name: total_orders
+        description: "Lifetime number of orders"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 1
+      - name: lifetime_value
+        description: "Total customer lifetime value"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+      - name: customer_segment
+        description: "Customer value/behavior segment"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['one_time', 'new', 'developing', 'established', 'loyal', 'champion']
+      - name: recency_status
+        description: "Customer recency classification"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['active', 'at_risk', 'dormant', 'lost']
+
+  - name: dim_products
+    description: "Product dimension with category hierarchy and performance metrics"
+    columns:
+      - name: product_sk
+        description: "Surrogate key for products"
+        tests:
+          - not_null
+          - unique
+      - name: product_id
+        description: "Natural product identifier"
+        tests:
+          - not_null
+          - unique
+      - name: product_name
+        description: "Product name"
+        tests:
+          - not_null
+      - name: department_name
+        description: "Product department"
+        tests:
+          - not_null
+      - name: aisle_name
+        description: "Product aisle"
+        tests:
+          - not_null
+
+# Metrics configuration
+metrics:
+  - name: conversion_rate
+    label: "Session Conversion Rate"
+    model: ref('fct_sessions')
+    description: "Percentage of sessions that result in a purchase"
+    type: ratio
+    type_params:
+      numerator:
+        name: converted_sessions
+        filter: "is_converted_session = true"
+      denominator:
+        name: total_sessions
+    timestamp: session_date
+    time_grains: [day, week, month]
+    dimensions:
+      - session_quality
+      - traffic_source
+    meta:
+      owner: "growth-team"
+
+  - name: average_order_value
+    label: "Average Order Value (AOV)"
+    model: ref('fct_orders')
+    description: "Average revenue per order"
+    type: average
+    type_params:
+      measure:
+        name: total_amount
+    timestamp: order_date
+    time_grains: [day, week, month]
+    dimensions:
+      - customer_segment
+      - order_size_category
+      - day_type
+    meta:
+      owner: "revenue-team"
+
+  - name: customer_retention_d7
+    label: "7-Day Customer Retention"
+    model: ref('dim_customers')
+    description: "Percentage of customers who return within 7 days"
+    type: ratio
+    type_params:
+      numerator:
+        name: retained_customers
+        filter: "avg_days_between_orders <= 7"
+      denominator:
+        name: total_customers
+        filter: "total_orders > 1"
+    timestamp: first_order_date
+    time_grains: [week, month]
+    dimensions:
+      - customer_segment
+    meta:
+      owner: "retention-team"
+
+  - name: cart_conversion_rate
+    label: "Cart Conversion Rate"
+    model: ref('fct_sessions')
+    description: "Percentage of cart sessions that convert to purchase"
+    type: ratio
+    type_params:
+      numerator:
+        name: converted_cart_sessions
+        filter: "has_cart_activity = true AND is_converted_session = true"
+      denominator:
+        name: cart_sessions
+        filter: "has_cart_activity = true"
+    timestamp: session_date
+    time_grains: [day, week, month]
+    meta:
+      owner: "conversion-team"
+
+  - name: items_per_order
+    label: "Average Items per Order"
+    model: ref('fct_orders')
+    description: "Average number of items per order"
+    type: average
+    type_params:
+      measure:
+        name: item_count
+    timestamp: order_date
+    time_grains: [day, week, month]
+    dimensions:
+      - customer_segment
+      - order_size_category
+    meta:
+      owner: "merchandising-team"
+
+# Data tests for business rules
+tests:
+  - name: orders_have_positive_revenue
+    description: "All orders should have positive total amount"
+    model: ref('fct_orders')
+    test_sql: |
+      SELECT *
+      FROM {{ ref('fct_orders') }}
+      WHERE total_amount <= 0
+
+  - name: sessions_have_reasonable_duration
+    description: "Sessions should not exceed 24 hours"
+    model: ref('fct_sessions')
+    test_sql: |
+      SELECT *
+      FROM {{ ref('fct_sessions') }}
+      WHERE session_duration_minutes > 1440
+
+  - name: customer_segments_are_consistent
+    description: "Customer segments should align with order counts"
+    model: ref('dim_customers')
+    test_sql: |
+      SELECT *
+      FROM {{ ref('dim_customers') }}
+      WHERE (customer_segment = 'one_time' AND total_orders != 1)
+         OR (customer_segment = 'new' AND total_orders > 3)
+         OR (customer_segment = 'loyal' AND total_orders <= 3)
+
+# Exposures - external usage of data models
+exposures:
+  - name: revenue_dashboard
+    type: dashboard
+    description: "Executive revenue and growth metrics dashboard"
+    depends_on:
+      - ref('fct_orders')
+      - ref('dim_customers')
+    owner:
+      name: "Revenue Team"
+      email: "revenue@company.com"
+    url: "https://internal-dashboards.company.com/revenue"
+    meta:
+      refresh_schedule: "daily"
+      
+  - name: customer_analytics_notebook
+    type: analysis
+    description: "Customer segmentation and lifetime value analysis"
+    depends_on:
+      - ref('dim_customers')
+      - ref('fct_orders')
+    owner:
+      name: "Data Science Team"
+      email: "datascience@company.com"
+    meta:
+      location: "notebooks/customer_analysis.ipynb"
+      
+  - name: marketing_attribution_report
+    type: dashboard
+    description: "Marketing channel attribution and campaign performance"
+    depends_on:
+      - ref('fct_sessions')
+      - ref('fct_orders')
+    owner:
+      name: "Marketing Team"
+      email: "marketing@company.com"
+    url: "https://internal-dashboards.company.com/marketing"
