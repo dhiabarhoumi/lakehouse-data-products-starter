@@ -1,0 +1,133 @@
+{
+  "data_asset_type": "Dataset", 
+  "expectation_suite_name": "gold_orders_facts",
+  "expectations": [
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {
+        "column": "order_sk"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_unique",
+      "kwargs": {
+        "column": "order_sk"
+      },
+      "meta": {
+        "notes": {
+          "format": "markdown",
+          "content": "Order surrogate key must be unique"
+        }
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {
+        "column": "customer_sk"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_between",
+      "kwargs": {
+        "column": "total_amount",
+        "min_value": 0,
+        "max_value": 10000
+      },
+      "meta": {
+        "notes": {
+          "format": "markdown",
+          "content": "Order total should be reasonable (0-$10,000)"
+        }
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_between",
+      "kwargs": {
+        "column": "item_count",
+        "min_value": 1,
+        "max_value": 100
+      },
+      "meta": {
+        "notes": {
+          "format": "markdown",
+          "content": "Orders should have 1-100 items"
+        }
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {
+        "column": "order_date"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_between",
+      "kwargs": {
+        "column": "days_since_prior_order",
+        "min_value": 0,
+        "max_value": 365
+      },
+      "meta": {
+        "notes": {
+          "format": "markdown",
+          "content": "Days since prior order should be reasonable (0-365 days)"
+        }
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_in_set",
+      "kwargs": {
+        "column": "order_dow",
+        "value_set": [0, 1, 2, 3, 4, 5, 6]
+      },
+      "meta": {
+        "notes": {
+          "format": "markdown",
+          "content": "Day of week should be 0-6"
+        }
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_between",
+      "kwargs": {
+        "column": "order_hour",
+        "min_value": 0,
+        "max_value": 23
+      },
+      "meta": {
+        "notes": {
+          "format": "markdown",
+          "content": "Hour of day should be 0-23"
+        }
+      }
+    },
+    {
+      "expectation_type": "expect_column_mean_to_be_between",
+      "kwargs": {
+        "column": "total_amount",
+        "min_value": 10,
+        "max_value": 500
+      },
+      "meta": {
+        "notes": {
+          "format": "markdown",
+          "content": "Average order value should be reasonable ($10-$500)"
+        }
+      }
+    },
+    {
+      "expectation_type": "expect_table_row_count_to_be_between",
+      "kwargs": {
+        "min_value": 1,
+        "max_value": 5000000
+      }
+    }
+  ],
+  "meta": {
+    "great_expectations_version": "0.18.0",
+    "notes": {
+      "format": "markdown",
+      "content": "Gold layer expectations for order facts. Validates business metrics and data quality for analytics consumption."
+    }
+  }
+}

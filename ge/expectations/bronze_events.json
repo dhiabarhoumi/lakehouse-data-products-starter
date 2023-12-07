@@ -1,0 +1,132 @@
+{
+  "data_asset_type": "Dataset",
+  "expectation_suite_name": "bronze_events",
+  "expectations": [
+    {
+      "expectation_type": "expect_table_columns_to_match_ordered_list",
+      "kwargs": {
+        "column_list": [
+          "timestamp",
+          "user_id", 
+          "event_type",
+          "item_id",
+          "transaction_id",
+          "event_time",
+          "event_date",
+          "ingest_ts",
+          "source_file",
+          "source_name",
+          "hash_raw"
+        ]
+      },
+      "meta": {
+        "notes": {
+          "format": "markdown",
+          "content": "Ensure bronze events table has expected schema after transformation"
+        }
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {
+        "column": "user_id"
+      },
+      "meta": {
+        "notes": {
+          "format": "markdown", 
+          "content": "User ID is required for all events"
+        }
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {
+        "column": "event_type"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_in_set",
+      "kwargs": {
+        "column": "event_type",
+        "value_set": ["view", "cart", "purchase"]
+      },
+      "meta": {
+        "notes": {
+          "format": "markdown",
+          "content": "Event types must be standardized to view, cart, or purchase"
+        }
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {
+        "column": "item_id"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_of_type",
+      "kwargs": {
+        "column": "timestamp",
+        "type_": "int64"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_be_between",
+      "kwargs": {
+        "column": "timestamp",
+        "min_value": 1420070400000,
+        "max_value": 1735689600000
+      },
+      "meta": {
+        "notes": {
+          "format": "markdown",
+          "content": "Timestamps should be between 2015-01-01 and 2025-12-31 (in milliseconds)"
+        }
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {
+        "column": "event_time"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null", 
+      "kwargs": {
+        "column": "event_date"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {
+        "column": "ingest_ts"
+      }
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": {
+        "column": "source_file"
+      }
+    },
+    {
+      "expectation_type": "expect_table_row_count_to_be_between",
+      "kwargs": {
+        "min_value": 10,
+        "max_value": 10000000
+      },
+      "meta": {
+        "notes": {
+          "format": "markdown",
+          "content": "Expecting reasonable number of events (between 10 and 10M)"
+        }
+      }
+    }
+  ],
+  "meta": {
+    "great_expectations_version": "0.18.0",
+    "notes": {
+      "format": "markdown",
+      "content": "Bronze layer expectations for retail events data. Focuses on schema validation and basic data quality checks."
+    }
+  }
+}
