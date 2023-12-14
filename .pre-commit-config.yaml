@@ -1,0 +1,70 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.5.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-added-large-files
+        args: ['--maxkb=500']
+      - id: check-json
+      - id: pretty-format-json
+        args: ['--autofix', '--no-sort-keys', '--indent=2']
+      - id: check-merge-conflict
+      - id: check-case-conflict
+
+  - repo: https://github.com/charliermarsh/ruff-pre-commit
+    rev: v0.1.6
+    hooks:
+      - id: ruff
+        args: [--fix, --exit-non-zero-on-fix]
+
+  - repo: https://github.com/psf/black
+    rev: 23.11.0
+    hooks:
+      - id: black
+        language_version: python3
+
+  - repo: https://github.com/pycqa/isort
+    rev: 5.12.0
+    hooks:
+      - id: isort
+        args: ["--profile", "black"]
+
+  - repo: local
+    hooks:
+      - id: dbt-compile
+        name: dbt compile
+        entry: bash -c 'cd dbt && dbt compile --profiles-dir profiles --target duckdb'
+        language: system
+        files: \.sql$
+        pass_filenames: false
+
+      - id: dbt-test
+        name: dbt test (on SQL changes)
+        entry: bash -c 'cd dbt && dbt test --profiles-dir profiles --target duckdb'
+        language: system
+        files: \.sql$
+        pass_filenames: false
+
+      - id: python-tests
+        name: python tests
+        entry: pytest tests/ -q
+        language: system
+        files: \.py$
+        pass_filenames: false
+
+  - repo: https://github.com/sqlfluff/sqlfluff
+    rev: 2.3.5
+    hooks:
+      - id: sqlfluff-lint
+        additional_dependencies: ['dbt-duckdb', 'sqlfluff-templater-dbt']
+        args: [--dialect, duckdb]
+        files: \.sql$
+
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.4.0
+    hooks:
+      - id: detect-secrets
+        args: ['--baseline', '.secrets.baseline']
+        exclude: .*\.ipynb$
