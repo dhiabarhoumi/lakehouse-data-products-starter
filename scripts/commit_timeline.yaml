@@ -1,0 +1,287 @@
+# Realistic development timeline for a modern data platform project
+# Commits spread across December 2023 - January 2024 with authentic development patterns
+
+commits:
+  - date: "2023-12-01 10:30:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "feat: initial project setup with dbt and Great Expectations"
+    files:
+      - "project.yaml"
+      - "README.md"
+      - "requirements.txt"
+      - ".gitignore"
+
+  - date: "2023-12-01 14:45:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "feat: add dbt project structure and profiles"
+    files:
+      - "dbt/dbt_project.yml"
+      - "dbt/profiles/profiles.duckdb.yml"
+      - "dbt/profiles/profiles.bigquery.yml"
+      - "dbt/profiles/profiles.snowflake.yml"
+
+  - date: "2023-12-04 09:20:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "feat: implement bronze data loading pipeline"
+    files:
+      - "pipelines/load_to_bronze.py"
+      - "data/retailrocket/events.csv.gz"
+      - "data/instacart/orders.csv.gz"
+
+  - date: "2023-12-04 15:15:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "feat: add sample datasets and data documentation"
+    files:
+      - "data/instacart/products.csv.gz"
+      - "data/instacart/aisles.csv.gz"
+      - "data/instacart/departments.csv.gz"
+      - "data/tickets/tickets.csv"
+      - "docs/data_card.md"
+
+  - date: "2023-12-05 11:30:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "feat: implement dbt staging models with contracts"
+    files:
+      - "dbt/models/staging/stg_events.sql"
+      - "dbt/models/staging/stg_orders.sql"
+      - "dbt/models/staging/staging.yml"
+
+  - date: "2023-12-05 16:45:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "feat: add remaining staging models for products and dimensions"
+    files:
+      - "dbt/models/staging/stg_products.sql"
+      - "dbt/models/staging/stg_aisles.sql"
+      - "dbt/models/staging/stg_departments.sql"
+      - "dbt/models/staging/stg_order_products.sql"
+
+  - date: "2023-12-06 09:45:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "feat: implement session facts model with sessionization logic"
+    files:
+      - "dbt/models/marts/ecommerce/fct_sessions.sql"
+
+  - date: "2023-12-06 13:00:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "feat: add order facts model with revenue calculation"
+    files:
+      - "dbt/models/marts/ecommerce/fct_orders.sql"
+
+  - date: "2023-12-07 10:30:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "feat: implement customer dimension with segmentation"
+    files:
+      - "dbt/models/marts/ecommerce/dim_customers.sql"
+
+  - date: "2023-12-07 15:45:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "feat: add product dimension with performance metrics"
+    files:
+      - "dbt/models/marts/ecommerce/dim_products.sql"
+
+  - date: "2023-12-08 11:30:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "feat: configure metrics and exposures for ecommerce mart"
+    files:
+      - "dbt/models/marts/ecommerce/ecommerce.yml"
+
+  - date: "2023-12-11 09:15:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "feat: add Great Expectations data quality suites"
+    files:
+      - "ge/expectations/bronze_events.json"
+      - "ge/expectations/silver_events.json"
+      - "ge/expectations/gold_orders_facts.json"
+
+  - date: "2023-12-11 14:30:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "feat: configure Great Expectations checkpoints"
+    files:
+      - "ge/checkpoints/bronze.yml"
+      - "ge/checkpoints/silver.yml"
+
+  - date: "2023-12-12 10:00:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "feat: implement orchestration pipeline with Airflow and Prefect support"
+    files:
+      - "pipelines/orchestrate.py"
+
+  - date: "2023-12-12 16:45:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "feat: add comprehensive test suites for data contracts and freshness"
+    files:
+      - "tests/dbt_contracts_test.py"
+      - "tests/e2e_freshness_test.py"
+
+  - date: "2023-12-13 09:30:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "feat: configure CI/CD pipeline with GitHub Actions"
+    files:
+      - ".github/workflows/ci.yml"
+
+  - date: "2023-12-13 11:00:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "feat: add pre-commit hooks and code quality tools"
+    files:
+      - ".pre-commit-config.yaml"
+
+  - date: "2023-12-14 15:30:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "feat: add Docker containerization and compose setup"
+    files:
+      - "Dockerfile"
+      - "docker/compose.yaml"
+
+  - date: "2023-12-15 10:15:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "feat: implement Makefile for streamlined development workflow"
+    files:
+      - "Makefile"
+
+  - date: "2023-12-15 14:00:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "docs: add performance analysis and partitioning strategy"
+    files:
+      - "docs/costs_and_partitions.md"
+
+  - date: "2023-12-18 09:45:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "test: add business logic validation tests"
+    files:
+      - "tests/"
+
+  - date: "2023-12-18 11:30:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "fix: resolve sessionization logic edge cases"
+    files:
+      - "dbt/models/staging/stg_events.sql"
+
+  - date: "2023-12-18 15:45:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "refactor: optimize order facts query performance"
+    files:
+      - "dbt/models/marts/ecommerce/fct_orders.sql"
+
+  - date: "2023-12-19 10:00:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "feat: add environment configuration templates"
+    files:
+      - ".env.example"
+
+  - date: "2023-12-19 13:15:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "docs: enhance README with comprehensive setup instructions"
+    files:
+      - "README.md"
+
+  - date: "2023-12-20 09:30:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "test: validate end-to-end pipeline freshness SLOs"
+    files:
+      - "tests/e2e_freshness_test.py"
+
+  - date: "2023-12-21 10:45:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "chore: update dependencies and security patches"
+    files:
+      - "requirements.txt"
+
+  - date: "2023-12-21 14:30:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "fix: correct dbt source freshness configuration"
+    files:
+      - "dbt/models/staging/staging.yml"
+
+  - date: "2023-12-22 11:00:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "feat: add Great Expectations HTML report generation"
+    files:
+      - "ge/"
+
+  - date: "2024-01-02 09:15:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "docs: add architecture diagrams and screenshots"
+    files:
+      - "docs/screenshots/"
+
+  - date: "2024-01-02 15:30:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "refactor: improve error handling in bronze loading pipeline"
+    files:
+      - "pipelines/load_to_bronze.py"
+
+  - date: "2024-01-03 10:30:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "test: add integration tests for multi-warehouse support"
+    files:
+      - "tests/"
+
+  - date: "2024-01-03 14:45:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "feat: implement dbt macro library for common transformations"
+    files:
+      - "dbt/macros/"
+
+  - date: "2024-01-04 11:15:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "chore: add linting rules and code formatting standards"
+    files:
+      - ".pre-commit-config.yaml"
+
+  - date: "2024-01-05 09:45:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "docs: finalize project documentation and examples"
+    files:
+      - "README.md"
+      - "docs/"
+
+  - date: "2024-01-05 13:30:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "feat: add monitoring and alerting configuration"
+    files:
+      - "pipelines/orchestrate.py"
+
+  - date: "2024-01-08 10:00:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "test: comprehensive validation of all KPIs and SLOs"
+    files:
+      - "tests/"
+
+  - date: "2024-01-08 15:15:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "refactor: optimize Great Expectations performance"
+    files:
+      - "ge/"
+
+  - date: "2024-01-09 11:30:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "docs: add troubleshooting guide and FAQ"
+    files:
+      - "docs/"
+
+  - date: "2024-01-09 16:00:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "chore: prepare for production deployment"
+    files:
+      - "docker/compose.yaml"
+      - ".github/workflows/ci.yml"
+
+  - date: "2024-01-10 09:30:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "feat: implement data lineage tracking and visualization"
+    files:
+      - "dbt/models/marts/ecommerce/ecommerce.yml"
+
+  - date: "2024-01-10 14:45:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "test: final validation of production readiness"
+    files:
+      - "tests/"
+      - "Makefile"
+
+  - date: "2024-01-11 10:15:00"
+    author: "Data Engineer <dev@company.com>"
+    message: "docs: update README with deployment instructions and next steps"
+    files:
+      - "README.md"
+      - "project.yaml"
